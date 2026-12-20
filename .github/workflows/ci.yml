@@ -1,0 +1,24 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run lock-free C11 audio core unit tests
+        run: |
+          xcrun clang -ISources -O2 -fblocks -std=c11 Sources/audioCore.c Tests/audioCoreTest.c \
+            -framework CoreAudio -framework AudioToolbox -o /tmp/audioCoreTest
+          /tmp/audioCoreTest
+
+      - name: Build Swift 6 macOS app bundle
+        run: ./build.sh
